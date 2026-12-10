@@ -81,7 +81,7 @@ footer { margin-top: 24px; color: #94a3b8; }
   <button>Settings</button>
 </div>
 
-<footer id="status">Tanket OS V1.1 | Launcher prototype</footer>
+<footer id="status">Tanket OS V1.2 | Launcher prototype</footer>
 
 <script>
 var buttons = document.querySelectorAll("button");
@@ -131,6 +131,10 @@ buttons.forEach(function(button, i) {
     selected = i;
   });
   button.addEventListener("click", function() {
+    if (button.textContent.trim().startsWith("Gaming")) {
+      location.href = "apps/gaming.html";
+      return;
+    }
     if (button.textContent.trim().startsWith("Browser")) {
       location.href = "apps/browser.html";
       return;

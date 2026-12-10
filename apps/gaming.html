@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanket Gaming</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  background: #0b1019;
+  color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 5%;
+}
+main { max-width: 1000px; margin: auto; }
+h1 { font-size: 42px; color: #60a5fa; }
+p { color: #94a3b8; font-size: 20px; }
+.panel {
+  background: #192333;
+  padding: 25px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+input, button {
+  width: 100%;
+  padding: 22px;
+  font-size: 24px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: #192333;
+  color: white;
+  margin-bottom: 15px;
+}
+input { background: #253348; }
+button.primary { background: #2563eb; }
+button:focus, input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 18px #2563eb;
+}
+#status { min-height: 28px; }
+</style>
+</head>
+<body>
+<main>
+<h1>TANKET GAMING</h1>
+<p>Powered by Moonlight &amp; Sunshine</p>
+
+<div class="panel">
+  <h2>HP OMEN</h2>
+  <p>Moonlight Web Server</p>
+  <input id="server" type="url"
+         placeholder="http://OMEN-IP:8080"
+         autocomplete="off">
+  <p id="status">Configure your gaming server</p>
+</div>
+
+<button class="primary" id="start">Start Gaming</button>
+<button id="save">Save Settings</button>
+<button id="test">Compatibility Test</button>
+<button id="home">Tanket Home</button>
+
+</main>
+<script>
+var server = document.getElementById("server");
+var status = document.getElementById("status");
+
+try {
+  server.value = localStorage.getItem("tanketMoonlight") || "";
+} catch(e) {}
+
+function saveSettings() {
+  var url;
+  try {
+    url = new URL(server.value.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("Invalid protocol");
+    }
+  } catch(e) {
+    status.textContent = "Enter a valid HTTP or HTTPS address";
+    return false;
+  }
+  try {
+    localStorage.setItem("tanketMoonlight", url.href);
+    status.textContent = "Settings saved";
+  } catch(e) {
+    status.textContent = "Local storage unavailable";
+  }
+  return url.href;
+}
+
+document.getElementById("save").onclick = saveSettings;
+
+document.getElementById("start").onclick = function() {
+  var url = saveSettings();
+  if (url) location.href = url;
+};
+
+document.getElementById("test").onclick = function() {
+  location.href = "gaming-test.html";
+};
+
+document.getElementById("home").onclick = function() {
+  location.href = "../index.html";
+};
+
+var controls = Array.from(
+  document.querySelectorAll("input, button")
+);
+
+document.addEventListener("keydown", function(e) {
+  var i = controls.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    controls[(i + 1) % controls.length].focus();
+  }
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    controls[(i <= 0 ? controls.length - 1 : i - 1)].focus();
+  }
+});
+
+document.getElementById("start").focus();
+</script>
+</body>
+</html>
