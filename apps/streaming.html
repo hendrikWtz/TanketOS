@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanket Streaming</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="streaming">
+
+<header>
+  <div class="brand">STREAMING</div>
+  <a class="action" data-nav href="../index.html">Home</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">TANKET ENTERTAINMENT</div>
+  <h1>Enjoy the show.</h1>
+  <p>Movies, series and your favourite content.</p>
+</section>
+
+<div class="tiles" style="grid-template-columns:repeat(2,1fr)">
+
+  <a class="tile" data-nav href="https://www.netflix.com/"
+     style="--tile:#4e1320">
+    <strong style="color:#ff3345;letter-spacing:3px">NETFLIX</strong>
+    <small>Movies &amp; Series</small>
+  </a>
+
+  <a class="tile" data-nav href="https://www.youtube.com/"
+     style="--tile:#52252b">
+    <span data-icon="play"></span>
+    <strong>YouTube</strong>
+  </a>
+
+  <a class="tile" data-nav href="https://web.stremio.com/"
+     style="--tile:#553583">
+    <strong>Stremio</strong>
+    <small>Media center - Web version</small>
+  </a>
+
+  <button class="tile" data-nav id="local"
+     style="--tile:#245b72">
+    <span data-icon="folder"></span>
+    <strong>Local Media</strong>
+    <small>Personal media server</small>
+  </button>
+
+</div>
+
+<section class="panel" style="margin-top:20px">
+  <h2>Local Media Settings</h2>
+  <label for="mediaURL" class="muted">Media server address</label>
+  <input type="url" id="mediaURL" data-nav
+         placeholder="http://MEDIA-SERVER:PORT"
+         autocomplete="off">
+
+  <div class="actions">
+    <button class="action" data-nav id="save">
+      Save Settings
+    </button>
+    <a class="action" data-nav href="../index.html">
+      Tanket Home
+    </a>
+  </div>
+  <p id="status" role="status" class="muted"></p>
+</section>
+
+<footer>
+  <span>Tanket Streaming 1.3</span>
+  <span>Web services</span>
+</footer>
+
+</main>
+
+<div id="toast" role="status"></div>
+<script src="../js/ui.js"></script>
+
+<script>
+var input = document.getElementById("mediaURL");
+var message = document.getElementById("status");
+
+try {
+  input.value = localStorage.getItem("tanketMedia") || "";
+  if (input.value) {
+    message.textContent = "Settings saved locally";
+    message.className = "saved";
+  }
+} catch(e) {}
+
+input.oninput = function() {
+  message.textContent = "Unsaved changes";
+  message.className = "muted";
+};
+
+input.onkeydown = function(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("save").focus();
+  }
+};
+
+document.getElementById("save").onclick = function() {
+  var url = tanketURL(input.value);
+  if (!url) {
+    message.textContent = "Enter a valid address";
+    message.className = "muted";
+    return;
+  }
+  try {
+    localStorage.setItem("tanketMedia", url);
+    message.textContent = "Settings saved locally";
+    message.className = "saved";
+    tanketToast("✓ Settings saved successfully");
+  } catch(e) {
+    message.textContent = "Settings could not be saved";
+  }
+};
+
+document.getElementById("local").onclick = function() {
+  var url = tanketURL(input.value);
+  if (url) {
+    location.href = url;
+  } else {
+    input.focus();
+    tanketToast("Configure your media server first");
+  }
+};
+
+document.querySelector(".tile").focus();
+</script>
+
+</body>
+</html>

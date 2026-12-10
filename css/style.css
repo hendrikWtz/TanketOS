@@ -1,0 +1,257 @@
+:root {
+  --bg: #090e19;
+  --text: #f5f7ff;
+  --muted: #9daec9;
+  --accent: #90b8ff;
+  --panel: #192437;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 3vh 4vw;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+               "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 85% 0%, #24365c, transparent 48%),
+    radial-gradient(ellipse at 0% 90%, #192b3d, transparent 40%),
+    #090e19;
+}
+
+main {
+  max-width: 1800px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.brand {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: 7px;
+}
+
+.muted, small {
+  color: var(--muted);
+}
+
+small {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+#clock {
+  font-size: 30px;
+  font-weight: 300;
+}
+
+.hero {
+  border-radius: 22px;
+  padding: 22px 30px;
+  background:
+    radial-gradient(circle at 85% 20%, #5775b0, transparent 50%),
+    linear-gradient(110deg, #182945, #25385d);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 15px 40px rgba(0,0,0,.2);
+  margin-bottom: 17px;
+}
+
+.hero h1 {
+  font-size: clamp(26px, 3.5vw, 48px);
+  margin: 7px 0;
+  letter-spacing: -1px;
+}
+
+.hero p {
+  margin: 5px 0;
+  color: #b6c8e5;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #afc8ee;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 500;
+  color: #b6c6df;
+  margin: 18px 0 10px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.tiles.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+button, .tile, input {
+  font: inherit;
+  color: white;
+}
+
+button, .tile {
+  cursor: pointer;
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+  min-height: 90px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  color: white;
+  text-decoration: none;
+  background: linear-gradient(140deg, var(--tile, #26354d), #151d2b);
+  text-align: left;
+  box-shadow: 0 8px 18px rgba(0,0,0,.18);
+  transition: transform .18s, box-shadow .18s;
+}
+
+.tile strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.tile svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+}
+
+button:focus, .tile:focus, input:focus {
+  outline: 3px solid #d5e5ff;
+  outline-offset: 3px;
+  box-shadow: 0 0 25px rgba(120,165,255,.35);
+  z-index: 2;
+}
+
+.tile:focus {
+  transform: scale(1.035);
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 22px;
+  gap: 12px;
+}
+
+.panel {
+  background: rgba(25,36,55,.92);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  font-size: 22px;
+  margin-top: 0;
+  color: white;
+}
+
+input {
+  width: 100%;
+  border: 1px solid #465774;
+  border-radius: 12px;
+  padding: 17px;
+  background: #101a2b;
+  margin: 12px 0;
+  font-size: 19px;
+}
+
+.action {
+  display: inline-block;
+  background: #26364f;
+  border: 1px solid #40516d;
+  border-radius: 12px;
+  padding: 16px 22px;
+  color: white;
+  text-decoration: none;
+  text-align: center;
+  font-size: 17px;
+}
+
+.primary {
+  background: #3668bf;
+  border-color: #709eff;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.streaming .tile {
+  min-height: 125px;
+  text-align: center;
+  padding: 22px;
+}
+
+.streaming .tile strong {
+  font-size: 26px;
+}
+
+#toast {
+  position: fixed;
+  right: 4vw;
+  bottom: 4vh;
+  padding: 16px 24px;
+  border-radius: 14px;
+  background: #153d30;
+  border: 1px solid #5ecb95;
+  color: #d7ffe9;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+  z-index: 100;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.saved {
+  color: #79e1ac;
+}
+
+@media (max-height: 800px) {
+  body { padding-top: 2vh; }
+  header { margin-bottom: 12px; }
+  .hero { padding: 15px 24px; }
+  .tile { min-height: 78px; padding: 12px; }
+  .tile svg { width: 24px; height: 24px; margin-bottom: 4px; }
+  h2 { margin-top: 12px; }
+}
+
+@media (max-width: 600px) {
+  .tiles, .tiles.three {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .brand { font-size: 22px; }
+}
