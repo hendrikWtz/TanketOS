@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanket Settings</title>
+
+<script src="../js/preferences.js"></script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/preferences.css">
+
+</head>
+<body>
+<main>
+
+<header>
+  <div>
+    <div class="brand">SETTINGS</div>
+    <small>PERSONALIZATION &amp; SYSTEM</small>
+  </div>
+  <a class="action" data-nav href="../index.html">Home</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">YOUR SYSTEM, YOUR STYLE</div>
+  <h1>Make it yours.</h1>
+  <p>Personalize Tanket OS and configure your devices.</p>
+</section>
+
+<div class="settings-grid">
+
+<section class="panel">
+  <h2>Appearance</h2>
+
+  <div class="settings-section">
+    <h3>System theme</h3>
+    <div class="choices" id="themes"></div>
+  </div>
+
+  <div class="settings-section">
+    <h3>Accent colour</h3>
+    <div class="choices" id="accents"></div>
+  </div>
+
+  <div class="settings-section">
+    <h3>Background</h3>
+    <div class="choices" id="backgrounds"></div>
+  </div>
+
+  <div class="settings-section">
+    <h3>System information</h3>
+    <p class="muted">Tanket OS 1.4</p>
+    <p class="muted">Aurora Edition</p>
+    <p class="muted">HTML / CSS / JavaScript</p>
+  </div>
+
+  <button class="action" data-nav id="reset">
+    Reset Appearance
+  </button>
+</section>
+
+<section class="panel">
+  <h2>Connected Devices</h2>
+  <p class="muted">
+    Device addresses are stored only in this browser.
+  </p>
+
+  <div id="devices"></div>
+</section>
+
+</div>
+
+<section class="panel">
+  <p id="status" role="status" class="muted">
+    No unsaved changes
+  </p>
+
+  <div class="settings-footer">
+    <button class="action primary" data-nav id="save">
+      Save All Settings
+    </button>
+
+    <a class="action" data-nav href="../index.html">
+      Return to Tanket OS
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span>Tanket OS 1.4 · Aurora</span>
+  <span>Local preferences</span>
+</footer>
+
+</main>
+
+<div id="toast" role="status"></div>
+
+<script src="../js/ui.js"></script>
+
+<script>
+var preferences = TanketPrefs.load();
+var message = document.getElementById("status");
+
+function dirty() {
+  message.textContent = "Unsaved changes";
+  message.className = "muted";
+}
+
+function updateChoices() {
+  document.querySelectorAll("[data-pref]").forEach(function(b) {
+    var selected = preferences[b.dataset.pref] === b.dataset.value;
+
+    b.setAttribute("aria-pressed", String(selected));
+
+    if (b.dataset.pref === "accent") {
+      b.textContent = selected ? "✓" : "";
+    }
+  });
+}
+
+function choices(id, property, options) {
+  var container = document.getElementById(id);
+
+  options.forEach(function(option) {
+    var button = document.createElement("button");
+
+    button.className = "choice";
+    button.setAttribute("data-nav", "");
+    button.dataset.pref = property;
+    button.dataset.value = option[1];
+    button.textContent = option[0];
+    button.title = option[0];
+    button.setAttribute("aria-label", option[0]);
+
+    if (property === "accent") {
+      button.classList.add("colour");
+      button.style.background = option[1];
+    }
+
+    button.onclick = function() {
+      preferences[property] = option[1];
+      TanketPrefs.apply(preferences);
+      updateChoices();
+      dirty();
+    };
+
+    container.appendChild(button);
+  });
+}
+
+choices("themes", "theme", [
+  ["Dark", "dark"],
+  ["Light", "light"],
+  ["OLED", "oled"]
+]);
+
+choices("accents", "accent", [
+  ["Blue", "#90b8ff"],
+  ["Purple", "#ab8af5"],
+  ["Green", "#63d9a1"],
+  ["Orange", "#f1a16d"],
+  ["Pink", "#f177a5"],
+  ["Silver", "#e5e7eb"]
+]);
+
+choices("backgrounds", "background", [
+  ["Aurora", "aurora"],
+  ["Ocean", "ocean"],
+  ["Minimal", "minimal"]
+]);
+
+updateChoices();
+
+var devices = [
+  ["HP Omen - Moonlight", "tanketMoonlight"],
+  ["Local Media", "tanketMedia"],
+  ["OBS Multiview (future)", "tanketOBS"],
+  ["Soundcraft Ui24R (future)", "tanketSoundcraft"],
+  ["Smart Home (future)", "tanketSmartHome"],
+  ["Energy Monitor (future)", "tanketEnergy"],
+  ["Network Monitor (future)", "tanketNetwork"]
+];
+
+var fields = [];
+
+devices.forEach(function(device, index) {
+  var wrapper = document.createElement("div");
+  wrapper.className = "device-field";
+
+  var label = document.createElement("label");
+  label.textContent = device[0];
+  label.htmlFor = "device" + index;
+
+  var input = document.createElement("input");
+
+  input.id = "device" + index;
+  input.type = "url";
+  input.placeholder = "http://DEVICE-IP:PORT";
+  input.autocomplete = "off";
+  input.setAttribute("data-nav", "");
+
+  try {
+    input.value = localStorage.getItem(device[1]) || "";
+  } catch(e) {}
+
+  input.oninput = dirty;
+
+  input.onkeydown = function(e) {
+    if (e.key === "ArrowDown" || e.key === "Enter") {
+      e.preventDefault();
+      (fields[index + 1] ||
+        document.getElementById("save")).focus();
+    }
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      (fields[index - 1] ||
+        document.getElementById("reset")).focus();
+    }
+  };
+
+  fields.push(input);
+
+  wrapper.appendChild(label);
+  wrapper.appendChild(input);
+
+  document.getElementById("devices").appendChild(wrapper);
+});
+
+document.getElementById("reset").onclick = function() {
+  preferences = Object.assign({}, TanketPrefs.defaults);
+  TanketPrefs.apply(preferences);
+  updateChoices();
+  dirty();
+};
+
+document.getElementById("save").onclick = function() {
+  var values = [];
+
+  for (var i = 0; i < fields.length; i++) {
+    var value = fields[i].value.trim();
+    var url = value ? tanketURL(value) : "";
+
+    if (value && !url) {
+      message.textContent = "Invalid address: " + devices[i][0];
+      message.className = "muted";
+      fields[i].focus();
+      return;
+    }
+
+    values.push(url);
+  }
+
+  try {
+    TanketPrefs.save(preferences);
+
+    devices.forEach(function(device, i) {
+      if (values[i]) {
+        localStorage.setItem(device[1], values[i]);
+      } else {
+        localStorage.removeItem(device[1]);
+      }
+
+      fields[i].value = values[i];
+    });
+
+    message.textContent = "✓ All settings saved locally";
+    message.className = "saved";
+
+    tanketToast("✓ Settings saved successfully");
+
+  } catch(e) {
+    message.textContent = "Storage error - check your settings";
+    message.className = "muted";
+  }
+};
+
+document.querySelector("#themes button").focus();
+
+</script>
+</body>
+</html>
