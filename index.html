@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanket OS</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  background: #0c111b;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 3vw;
+  margin: 0;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+h1 { font-size: 42px; letter-spacing: 6px; margin: 0; }
+h2 { color: #94a3b8; font-size: 18px; margin: 24px 0 12px; }
+#clock { font-size: 38px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+button {
+  background: #1d293b;
+  color: white;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  padding: 20px 8px;
+  min-height: 94px;
+  font-size: 20px;
+}
+button:focus {
+  outline: none;
+  border-color: #5eead4;
+  background: #304c58;
+}
+small {
+  display: block;
+  color: #a5b4c8;
+  font-size: 13px;
+  margin-top: 8px;
+}
+footer { margin-top: 24px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>TANKET OS</h1>
+    <small>Entertainment | Studio | Production</small>
+  </div>
+  <div id="clock"></div>
+</header>
+
+<h2>ENTERTAINMENT</h2>
+<div class="grid">
+  <button>Gaming<small>Moonlight</small></button>
+  <button>Streaming<small>Media center</small></button>
+  <button>AirPlay<small>Screen mirroring</small></button>
+  <button>Browser<small>Internet</small></button>
+</div>
+
+<h2>STUDIO &amp; PRODUCTION</h2>
+<div class="grid" style="grid-template-columns: repeat(3, 1fr)">
+  <button>OBS Multiview</button>
+  <button>Lumix G70</button>
+  <button>Soundcraft Ui24R</button>
+</div>
+
+<h2>SMART HOME &amp; SYSTEM</h2>
+<div class="grid">
+  <button>Smart Home</button>
+  <button>Energy Monitor</button>
+  <button>Network Monitor</button>
+  <button>Settings</button>
+</div>
+
+<footer id="status">Tanket OS V1.1 | Launcher prototype</footer>
+
+<script>
+var buttons = document.querySelectorAll("button");
+var selected = 0;
+buttons[0].focus();
+
+
+document.addEventListener("keydown", function(e) {
+  var rows = Array.from(document.querySelectorAll(".grid"));
+  var current = document.activeElement;
+  var row = rows.indexOf(current.parentElement);
+  if (row < 0) return;
+
+  var items = Array.from(rows[row].querySelectorAll("button"));
+  var col = items.indexOf(current);
+  var target = current;
+
+  if (e.key === "ArrowRight") {
+    target = items[Math.min(col + 1, items.length - 1)];
+  } else if (e.key === "ArrowLeft") {
+    target = items[Math.max(col - 1, 0)];
+  } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    var nextRow = row + (e.key === "ArrowDown" ? 1 : -1);
+    if (rows[nextRow]) {
+      var x = current.getBoundingClientRect();
+      var center = x.left + x.width / 2;
+      var distance = Infinity;
+      rows[nextRow].querySelectorAll("button").forEach(function(b) {
+        var r = b.getBoundingClientRect();
+        var d = Math.abs(r.left + r.width / 2 - center);
+        if (d < distance) {
+          distance = d;
+          target = b;
+        }
+      });
+    }
+  } else {
+    return;
+  }
+
+  e.preventDefault();
+  target.focus();
+});
+
+buttons.forEach(function(button, i) {
+  button.addEventListener("focus", function() {
+    selected = i;
+  });
+  button.addEventListener("click", function() {
+    if (button.textContent.trim().startsWith("Browser")) {
+      location.href = "apps/browser.html";
+      return;
+    }
+
+    document.getElementById("status").textContent =
+      button.innerText + " | Module nog in ontwikkeling";
+  });
+});
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("nl-BE", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>

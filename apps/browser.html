@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanket Browser</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 4vw;
+  background: #0c111b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+h1 { font-size: 40px; letter-spacing: 4px; }
+h2 { color: #94a3b8; font-size: 18px; }
+form { display: flex; gap: 12px; }
+input, button {
+  background: #1d293b;
+  color: white;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  padding: 20px;
+  font-size: 22px;
+}
+input { flex: 1; min-width: 0; }
+input:focus, button:focus {
+  outline: none;
+  border-color: #5eead4;
+  background: #304c58;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+.grid button { min-height: 100px; }
+</style>
+</head>
+<body>
+
+<h1>TANKET BROWSER</h1>
+
+<form id="search">
+  <input id="address" placeholder="Zoek of voer een URL in">
+  <button type="submit">GO</button>
+</form>
+
+<h2>QUICK ACCESS</h2>
+
+<div class="grid">
+  <button data-url="https://google.com">Google</button>
+  <button data-url="https://youtube.com">YouTube</button>
+  <button data-url="https://chatgpt.com">ChatGPT</button>
+  <button data-url="https://wikipedia.org">Wikipedia</button>
+  <button data-url="https://github.com">GitHub</button>
+  <button data-url="https://gmail.com">Gmail</button>
+  <button data-url="https://reddit.com">Reddit</button>
+  <button data-url="https://vrt.be/vrtnws/">VRT NWS</button>
+</div>
+
+<button id="back">Return to Tanket OS</button>
+
+<script>
+document.getElementById("search").onsubmit = function(e) {
+  e.preventDefault();
+  var q = document.getElementById("address").value.trim();
+  if (!q) return;
+
+  if (/^https?:\/\//i.test(q)) {
+    location.href = q;
+  } else if (q.indexOf(".") > -1 && !/\s/.test(q)) {
+    location.href = "https://" + q;
+  } else {
+    location.href = "https://www.google.com/search?q=" +
+      encodeURIComponent(q);
+  }
+};
+
+document.querySelectorAll("[data-url]").forEach(function(b) {
+  b.onclick = function() {
+    location.href = b.dataset.url;
+  };
+});
+
+document.getElementById("back").onclick = function() {
+  location.href = "../index.html";
+};
+
+var elements = Array.from(document.querySelectorAll("input, button"));
+
+document.addEventListener("keydown", function(e) {
+  var current = document.activeElement;
+  var i = elements.indexOf(current);
+  var next = i;
+
+  if (current.tagName === "INPUT" &&
+      (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
+
+  if (e.key === "ArrowRight") next++;
+  else if (e.key === "ArrowLeft") next--;
+  else if (e.key === "ArrowDown") {
+    next += i < 2 ? 2 : 4;
+  } else if (e.key === "ArrowUp") {
+    next -= i < 6 ? 2 : 4;
+  } else return;
+
+  e.preventDefault();
+  elements[Math.max(0, Math.min(elements.length - 1, next))].focus();
+});
+
+elements[2].focus();
+</script>
+</body>
+</html>

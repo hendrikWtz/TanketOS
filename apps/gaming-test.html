@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Tanket Gaming</title>
+<style>
+body {
+  background: #0c111b;
+  color: white;
+  font: 25px Arial;
+  padding: 40px;
+}
+.ok { color: #4ade80; }
+.fail { color: #f87171; }
+</style>
+</head>
+<body>
+<h1>TANKET GAMING</h1>
+<h2>Moonlight Compatibility Test</h2>
+<div id="results"></div>
+<script>
+function test(name, ok) {
+  var p = document.createElement("p");
+  p.className = ok ? "ok" : "fail";
+  p.textContent = name + ": " + (ok ? "OK" : "NOT AVAILABLE");
+  document.getElementById("results").appendChild(p);
+}
+
+test("WebRTC", typeof RTCPeerConnection !== "undefined");
+test("WebSocket", typeof WebSocket !== "undefined");
+test("Gamepad API", typeof navigator.getGamepads === "function");
+test("WebAssembly", typeof WebAssembly !== "undefined");
+test("Fullscreen", !!document.documentElement.requestFullscreen);
+test("Secure Context", window.isSecureContext);
+
+var video = document.createElement("video");
+
+test("H.264 Video", !!video.canPlayType(
+  'video/mp4; codecs="avc1.42E01E"'
+));
+
+test("VP8 Video", !!video.canPlayType(
+  'video/webm; codecs="vp8"'
+));
+
+test("VP9 Video", !!video.canPlayType(
+  'video/webm; codecs="vp9"'
+));
+
+if (window.RTCRtpReceiver && RTCRtpReceiver.getCapabilities) {
+  var caps = RTCRtpReceiver.getCapabilities("video");
+  if (caps) {
+    var p = document.createElement("p");
+    p.textContent = "WebRTC codecs: " +
+      caps.codecs.map(function(c) {
+        return c.mimeType;
+      }).join(", ");
+    document.body.appendChild(p);
+  }
+}
+</script>
+</body>
+</html>
