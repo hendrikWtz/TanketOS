@@ -1,93 +1,156 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tanket Gaming</title>
+<title>Tanket Gaming - Aurora</title>
+<link rel="stylesheet" href="../css/style.css">
 <style>
-* { box-sizing: border-box; }
-body {
-  background: #0b1019;
-  color: white;
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 5%;
+.gaming-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
-main { max-width: 1000px; margin: auto; }
-h1 { font-size: 42px; color: #60a5fa; }
-p { color: #94a3b8; font-size: 20px; }
-.panel {
-  background: #192333;
-  padding: 25px;
-  border-radius: 14px;
-  margin-bottom: 20px;
+.gaming-grid .panel {
+  margin-bottom: 0;
 }
-input, button {
+.gaming-grid .action {
+  display: block;
   width: 100%;
-  padding: 22px;
-  font-size: 24px;
-  border: 3px solid transparent;
-  border-radius: 12px;
-  background: #192333;
-  color: white;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
 }
-input { background: #253348; }
-button.primary { background: #2563eb; }
-button:focus, input:focus {
-  outline: none;
-  border-color: #60a5fa;
-  box-shadow: 0 0 18px #2563eb;
+.gaming-symbol svg {
+  width: 65px;
+  height: 65px;
+  color: #a4c5ff;
 }
-#status { min-height: 28px; }
+@media (max-width: 700px) {
+  .gaming-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
 <main>
-<h1>TANKET GAMING</h1>
-<p>Powered by Moonlight &amp; Sunshine</p>
 
-<div class="panel">
+<header>
+  <div>
+    <div class="brand">GAMING</div>
+    <small>AURORA EDITION</small>
+  </div>
+  <a class="action" data-nav href="../index.html">Home</a>
+</header>
+
+<section class="hero">
+  <div class="gaming-symbol" data-icon="game"></div>
+  <div class="eyebrow">MOONLIGHT &amp; SUNSHINE</div>
+  <h1>Your games. Anywhere.</h1>
+  <p>PC gaming on the big screen.</p>
+</section>
+
+<div class="gaming-grid">
+
+<section class="panel">
+  <div class="eyebrow">GAMING WORKSTATION</div>
   <h2>HP OMEN</h2>
-  <p>Moonlight Web Server</p>
-  <input id="server" type="url"
+
+  <label for="server" class="muted">
+    Moonlight Web Server
+  </label>
+
+  <input id="server" data-nav type="url"
          placeholder="http://OMEN-IP:8080"
          autocomplete="off">
-  <p id="status">Configure your gaming server</p>
+
+  <p id="status" role="status" class="muted">
+    Server not configured
+  </p>
+
+  <button class="action" data-nav id="save">
+    Save Settings
+  </button>
+</section>
+
+<section class="panel">
+  <div class="eyebrow">QUICK ACTIONS</div>
+  <h2>Play</h2>
+
+  <button class="action primary" data-nav id="start">
+    ▶ Start Gaming
+  </button>
+
+  <a class="action" data-nav href="gaming-test.html">
+    Compatibility Test
+  </a>
+
+  <a class="action" data-nav href="../index.html">
+    Return to Tanket OS
+  </a>
+</section>
+
 </div>
 
-<button class="primary" id="start">Start Gaming</button>
-<button id="save">Save Settings</button>
-<button id="test">Compatibility Test</button>
-<button id="home">Tanket Home</button>
+<footer>
+  <span>Tanket Gaming 1.3 · Aurora</span>
+  <span>Moonlight WebRTC Launcher</span>
+</footer>
 
 </main>
+
+<div id="toast" role="status"></div>
+
+<script src="../js/ui.js"></script>
+
 <script>
 var server = document.getElementById("server");
-var status = document.getElementById("status");
+var message = document.getElementById("status");
+var key = "tanketMoonlight";
 
 try {
-  server.value = localStorage.getItem("tanketMoonlight") || "";
+  server.value = localStorage.getItem(key) || "";
+  if (server.value) {
+    message.textContent = "✓ Settings saved locally";
+    message.className = "saved";
+  }
 } catch(e) {}
 
+server.addEventListener("input", function() {
+  message.textContent = "Unsaved changes";
+  message.className = "muted";
+});
+
+server.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" || e.key === "ArrowDown") {
+    e.preventDefault();
+    document.getElementById("save").focus();
+  }
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    document.querySelector("header a").focus();
+  }
+});
+
 function saveSettings() {
-  var url;
-  try {
-    url = new URL(server.value.trim());
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-      throw new Error("Invalid protocol");
-    }
-  } catch(e) {
-    status.textContent = "Enter a valid HTTP or HTTPS address";
-    return false;
+  var url = tanketURL(server.value);
+
+  if (!url) {
+    message.textContent = "Enter a valid server address";
+    message.className = "muted";
+    tanketToast("Invalid server address");
+    return null;
   }
+
   try {
-    localStorage.setItem("tanketMoonlight", url.href);
-    status.textContent = "Settings saved";
+    localStorage.setItem(key, url);
+    server.value = url;
+    message.textContent = "✓ Settings saved locally";
+    message.className = "saved";
+    tanketToast("✓ Settings saved successfully");
   } catch(e) {
-    status.textContent = "Local storage unavailable";
+    message.textContent = "Settings could not be saved";
+    message.className = "muted";
   }
-  return url.href;
+
+  return url;
 }
 
 document.getElementById("save").onclick = saveSettings;
@@ -97,31 +160,8 @@ document.getElementById("start").onclick = function() {
   if (url) location.href = url;
 };
 
-document.getElementById("test").onclick = function() {
-  location.href = "gaming-test.html";
-};
-
-document.getElementById("home").onclick = function() {
-  location.href = "../index.html";
-};
-
-var controls = Array.from(
-  document.querySelectorAll("input, button")
-);
-
-document.addEventListener("keydown", function(e) {
-  var i = controls.indexOf(document.activeElement);
-  if (e.key === "ArrowDown") {
-    e.preventDefault();
-    controls[(i + 1) % controls.length].focus();
-  }
-  if (e.key === "ArrowUp") {
-    e.preventDefault();
-    controls[(i <= 0 ? controls.length - 1 : i - 1)].focus();
-  }
-});
-
 document.getElementById("start").focus();
 </script>
+
 </body>
 </html>
